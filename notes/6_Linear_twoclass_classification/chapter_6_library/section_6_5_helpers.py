@@ -261,7 +261,7 @@ class visualizer:
             w = self.big_whist[i]
 
             # plot
-            t = -((w[0]) / float(w[2]) + w[1] / float(w[2]) * s)
+            t = -(w[0] + w[1] * s) / w[2]
             ax1.plot(s, t, linewidth=2, zorder=1)
 
         #### right panel - svm runs ####
@@ -287,7 +287,7 @@ class visualizer:
 
         # plot separator
         s = np.linspace(minx, maxx, 400)
-        t = -((w[0]) / float(w[2]) + w[1] / float(w[2]) * s)
+        t = -(w[0] + w[1] * s) / w[2]
         ax2.plot(s, t, color="k", linewidth=3, zorder=1)
 
         ### determine margin ###
@@ -295,12 +295,8 @@ class visualizer:
         margin = self.proj_onto_line(w)
 
         # plot margin planes
-        s = np.linspace(minx, maxx, 400)
-        t = -((w[0]) / float(w[2]) + w[1] / float(w[2]) * s) + margin
-        ax2.plot(s, t, color="k", linewidth=1, zorder=1)
-
-        t = -((w[0]) / float(w[2]) + w[1] / float(w[2]) * s) - margin
-        ax2.plot(s, t, color="k", linewidth=1, zorder=1)
+        ax2.plot(s, t + margin, color="k", linewidth=1, zorder=1)
+        ax2.plot(s, t - margin, color="k", linewidth=1, zorder=1)
 
         plt.show()
 
@@ -371,7 +367,7 @@ class visualizer:
 
         # plot separator
         s = np.linspace(minx, maxx, 400)
-        t = -((w[0]) / float(w[2]) + w[1] / float(w[2]) * s)
+        t = -(w[0] + w[1] * s) / w[2]
         ax1.plot(s, t, color="k", linewidth=3, zorder=1)
 
         ### determine margin ###
@@ -379,12 +375,8 @@ class visualizer:
         margin = self.proj_onto_line(w)
 
         # plot margin planes
-        s = np.linspace(minx, maxx, 400)
-        t = -((w[0]) / float(w[2]) + w[1] / float(w[2]) * s) + margin
-        ax1.plot(s, t, color="k", linewidth=1, zorder=1)
-
-        t = -((w[0]) / float(w[2]) + w[1] / float(w[2]) * s) - margin
-        ax1.plot(s, t, color="k", linewidth=1, zorder=1)
+        ax1.plot(s, t + margin, color="k", linewidth=1, zorder=1)
+        ax1.plot(s, t - margin, color="k", linewidth=1, zorder=1)
 
         # plot cost function value
         if cost_plot == "on":
@@ -408,12 +400,12 @@ class visualizer:
 
     # project onto line
     def proj_onto_line(self, w):
-        w_c = copy.deepcopy(w)
-        w_0 = -w_c[0] / w_c[2]  # amount to subtract from the vertical of each point
+        w = np.ravel(w)
+        w_0 = -w[0] / w[2]  # amount to subtract from the vertical of each point
 
         # setup line to project onto
-        w_1 = -w_c[1] / w_c[2]
-        line_pt = np.asarray([1, w_1[0]])
+        w_1 = -w[1] / w[2]
+        line_pt = np.asarray([1, w_1])
         line_pt.shape = (2, 1)
         line_hat = line_pt / np.linalg.norm(line_pt)
         line_hat.shape = (2, 1)
