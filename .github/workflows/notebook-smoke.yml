@@ -1,0 +1,64 @@
+name: Shared assets CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notebook-smoke:
+    name: Notebook smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out the candidate assets
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: assets
+          persist-credentials: false
+          sparse-checkout: |
+            notes/3_First_order_methods/chapter_3_library
+            notes/5_Linear_regression/chapter_5_datasets
+            notes/5_Linear_regression/chapter_5_library
+            notes/6_Linear_twoclass_classification/chapter_6_datasets
+            notes/6_Linear_twoclass_classification/chapter_6_images
+            notes/6_Linear_twoclass_classification/chapter_6_library
+            notes/7_Linear_multiclass_classification/chapter_7_datasets
+            notes/7_Linear_multiclass_classification/chapter_7_images
+            notes/7_Linear_multiclass_classification/chapter_7_library
+      - name: Check out the published notebooks and smoke test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: neonwatty/machine-learning-refined
+          ref: main
+          path: notebooks
+          persist-credentials: false
+          sparse-checkout: |
+            notes/3_First_order_methods
+            notes/5_Linear_regression
+            notes/6_Linear_twoclass_classification
+            notes/7_Linear_multiclass_classification
+            scripts
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install and check the notebook CI dependencies
+        working-directory: notebooks
+        run: |
+          python -m pip install -r requirements-ci.in -c constraints-ci.txt
+          python -m pip check
+      - name: Run the Chapter 3, 5, 6, and 7 numerical lessons
+        working-directory: notebooks
+        run: |
+          git log -1 --format='Notebook commit %H'
+          git -C ../assets log -1 --format='Candidate assets commit %H'
+          python scripts/check_numerical_notebooks.py ../assets
