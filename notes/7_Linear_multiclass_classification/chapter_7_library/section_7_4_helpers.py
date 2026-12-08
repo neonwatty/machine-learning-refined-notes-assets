@@ -252,7 +252,7 @@ class OvaVsualizer:
             x_p = self.x[p]
             y_p = self.y_temp[p]
             a_p = w[0] + sum([a * b for a, b in zip(w[1:], x_p)])
-            cost += np.log(1 + np.exp(-y_p * a_p))
+            cost += np.logaddexp(0, -y_p * a_p)
         return cost
 
     ### compare grad descent runs - given cost to counting cost ###

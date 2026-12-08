@@ -46,9 +46,8 @@ class visualizer:
 
         self.w_init = np.random.randn(2)
         if "w_init" in kwargs:
-            self.w_init = kwargs["w_init"]
-            self.w_init = np.asarray([float(s) for s in self.w_init])
-            self.w_init.shape = (len(self.w_init), 1)
+            w_init = kwargs["w_init"]
+            self.w_init = np.array(w_init, dtype=float, copy=True).reshape(len(w_init), 1)
 
         # run algorithm of choice
         if self.algo == "gradient_descent":
